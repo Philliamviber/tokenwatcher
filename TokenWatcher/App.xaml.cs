@@ -1,29 +1,30 @@
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace TokenWatcher;
 
 /// <summary>
-/// Application entry point and coordinator: enforces a single instance, loads config, owns the
-/// overlay window and tray icon, and on a timer reads transcripts → computes usage → updates the
-/// orb and tray tooltip. All file work happens off the UI thread; the UI is touched only via the
-/// dispatcher.
+/// Application entry point and coordinator: single instance, config, the orb + stats panel + tray.
+/// On a timer it reads transcripts → computes a usage breakdown → updates the orb and tray; the
+/// stats panel renders the latest breakdown on demand. File work is off the UI thread.
 /// </summary>
 public partial class App : System.Windows.Application
 {
     private Mutex? _singleInstance;
     private OverlayWindow? _overlay;
+    private StatsWindow? _stats;
     private TrayController? _tray;
     private DispatcherTimer? _timer;
     private Config _config = new();
     private readonly DataReader _reader = new();
+    private UsageBreakdown? _lastBreakdown;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        // Single instance: if another copy already holds the mutex, exit silently.
         _singleInstance = new Mutex(initiallyOwned: true, name: "TokenWatcher.SingleInstance", out bool isNew);
         if (!isNew)
         {
@@ -33,22 +34,23 @@ public partial class App : System.Windows.Application
 
         _config = Config.LoadOrCreate();
 
-        _overlay = new OverlayWindow(_config);
+        _overlay = new OverlayWindow(_config, ToggleStats, () => Shutdown(), OnOrbMoved);
         _overlay.Show();
 
         _tray = new TrayController(
             onOpenConfig: OpenConfig,
             onReloadConfig: ReloadConfig,
+            onResetPosition: ResetPosition,
             onQuit: () => Shutdown());
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_config.RefreshSeconds) };
         _timer.Tick += (_, _) => Refresh();
         _timer.Start();
 
-        Refresh(); // immediate first paint so the orb isn't blank on launch
+        Refresh(); // immediate first paint
     }
 
-    /// <summary>Reads + computes off-thread, then updates the orb and tray on the UI thread.</summary>
+    /// <summary>Reads + computes off-thread, then updates the orb, tray, and open stats panel.</summary>
     private void Refresh()
     {
         var reader = _reader;
@@ -57,22 +59,61 @@ public partial class App : System.Windows.Application
         Task.Run(() =>
         {
             var records = reader.ReadRecords();
-            return UsageCalculator.Compute(records, config.GaugeMax, config.WindowHours, DateTimeOffset.Now);
+            return UsageCalculator.ComputeBreakdown(records, config.GaugeMax, config.WindowHours, DateTimeOffset.Now);
         }).ContinueWith(t =>
         {
             if (t.IsFaulted || _overlay is null)
                 return;
-            var state = t.Result;
-            _overlay.UpdateState(state);
-            _tray?.UpdateTooltip(state.UsagePercent, DateTime.Now);
+            _lastBreakdown = t.Result;
+            _overlay.UpdateState(_lastBreakdown.State);
+            _tray?.UpdateTooltip(_lastBreakdown.State.UsagePercent, DateTime.Now);
+            if (_stats is { IsVisible: true })
+                _stats.Render(_lastBreakdown);
         }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    /// <summary>Orb click: show the stats panel near the orb, or hide it if already open.</summary>
+    private void ToggleStats()
+    {
+        _stats ??= new StatsWindow();
+        if (_stats.IsVisible)
+        {
+            _stats.Hide();
+            return;
+        }
+
+        _stats.Render(_lastBreakdown ?? EmptyBreakdown());
+        _stats.Show();
+
+        var panel = new WindowInteropHelper(_stats).Handle;
+        var orb = new WindowInteropHelper(_overlay!).Handle;
+        Positioner.PlaceNearOrb(panel, orb);
+        _stats.Activate();
+    }
+
+    private UsageBreakdown EmptyBreakdown() =>
+        UsageCalculator.ComputeBreakdown(Array.Empty<UsageRecord>(), _config.GaugeMax, _config.WindowHours, DateTimeOffset.Now);
+
+    private void OnOrbMoved(int x, int y)
+    {
+        _config.PosX = x;
+        _config.PosY = y;
+        _config.TrySave();
+    }
+
+    private void ResetPosition()
+    {
+        _config.PosX = null;
+        _config.PosY = null;
+        _config.TrySave();
+        _overlay?.Reposition();
     }
 
     private void OpenConfig()
     {
         try
         {
-            _config.TrySave(); // ensure the file exists before opening
+            _config.TrySave();
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
                 FileName = Config.FilePath,
@@ -81,14 +122,17 @@ public partial class App : System.Windows.Application
         }
         catch
         {
-            // Best effort: if no editor is associated, do nothing rather than crash.
+            // No associated editor: do nothing rather than crash.
         }
     }
 
-    /// <summary>Reloads config from disk and applies it without a restart.</summary>
     private void ReloadConfig()
     {
+        // Preserve the saved orb position across a manual reload.
+        int? px = _config.PosX, py = _config.PosY;
         _config = Config.LoadOrCreate();
+        _config.PosX ??= px;
+        _config.PosY ??= py;
         if (_timer is not null)
             _timer.Interval = TimeSpan.FromSeconds(_config.RefreshSeconds);
         _overlay?.ApplyConfig(_config);
@@ -99,6 +143,7 @@ public partial class App : System.Windows.Application
     {
         _timer?.Stop();
         _tray?.Dispose();
+        _stats?.Close();
         _overlay?.Close();
         _singleInstance?.Dispose();
         base.OnExit(e);

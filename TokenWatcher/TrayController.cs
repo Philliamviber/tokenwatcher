@@ -12,11 +12,12 @@ internal sealed class TrayController : IDisposable
     private readonly NotifyIcon _icon;
     private readonly Icon _generatedIcon;
 
-    public TrayController(Action onOpenConfig, Action onReloadConfig, Action onQuit)
+    public TrayController(Action onOpenConfig, Action onReloadConfig, Action onResetPosition, Action onQuit)
     {
         _generatedIcon = CreateGlobeIcon();
 
         var menu = new ContextMenuStrip();
+        menu.Items.Add("Reset orb position", null, (_, _) => onResetPosition());
         menu.Items.Add("Open config file", null, (_, _) => onOpenConfig());
         menu.Items.Add("Reload config", null, (_, _) => onReloadConfig());
         menu.Items.Add(new ToolStripSeparator());

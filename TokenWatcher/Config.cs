@@ -43,7 +43,15 @@ public sealed class Config
     public int LeftMarginPx { get; set; } = 12;
 
     /// <summary>Gap in pixels between the bottom of the orb and the top of the taskbar.</summary>
-    public int BottomGapPx { get; set; } = 8;
+    public int BottomGapPx { get; set; } = 14;
+
+    /// <summary>
+    /// Saved orb position (top-left, physical pixels). Null until the user drags the orb;
+    /// once set, the orb restores here on launch instead of the auto-computed corner.
+    /// "Reset position" from the tray clears these.
+    /// </summary>
+    public int? PosX { get; set; }
+    public int? PosY { get; set; }
 
     [JsonIgnore]
     public static string Directory =>

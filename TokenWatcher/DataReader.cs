@@ -3,8 +3,18 @@ using System.Text.Json;
 
 namespace TokenWatcher;
 
-/// <summary>One parsed transcript message: when it happened and how many tokens it cost.</summary>
-public readonly record struct UsageRecord(DateTimeOffset Timestamp, long Tokens);
+/// <summary>One parsed transcript message: when it happened, its token breakdown, and the model.</summary>
+public readonly record struct UsageRecord(
+    DateTimeOffset Timestamp,
+    long InputTokens,
+    long OutputTokens,
+    long CacheCreationTokens,
+    long CacheReadTokens,
+    string Model)
+{
+    /// <summary>All token types summed — the figure the gauge drains against.</summary>
+    public long Tokens => InputTokens + OutputTokens + CacheCreationTokens + CacheReadTokens;
+}
 
 /// <summary>
 /// Reads Claude Code transcript files (<c>%USERPROFILE%\.claude\projects\**\*.jsonl</c>) and
@@ -105,16 +115,19 @@ public sealed class DataReader
                 return null;
             }
 
-            long tokens =
-                ReadLong(usage, "input_tokens") +
-                ReadLong(usage, "output_tokens") +
-                ReadLong(usage, "cache_creation_input_tokens") +
-                ReadLong(usage, "cache_read_input_tokens");
+            long input = ReadLong(usage, "input_tokens");
+            long output = ReadLong(usage, "output_tokens");
+            long cacheCreate = ReadLong(usage, "cache_creation_input_tokens");
+            long cacheRead = ReadLong(usage, "cache_read_input_tokens");
 
-            if (tokens <= 0)
+            if (input + output + cacheCreate + cacheRead <= 0)
                 return null;
 
-            return new UsageRecord(ts, tokens);
+            string model = "unknown";
+            if (msg.TryGetProperty("model", out var modelEl) && modelEl.ValueKind == JsonValueKind.String)
+                model = modelEl.GetString() ?? "unknown";
+
+            return new UsageRecord(ts, input, output, cacheCreate, cacheRead, model);
         }
         catch (JsonException)
         {

@@ -6,6 +6,27 @@ namespace TokenWatcher;
 /// <param name="HealthPercent">100 − UsagePercent: the orb's fill level (full = lots of headroom).</param>
 public readonly record struct UsageState(long RollingTokens, double UsagePercent, double HealthPercent);
 
+/// <summary>Per-model slice of the rolling-window usage.</summary>
+public readonly record struct ModelUsage(string Model, int MessageCount, long Tokens, double CostUsd);
+
+/// <summary>
+/// The full reconciliation shown in the stats panel: the gauge state plus a token-type and
+/// per-model breakdown and an approximate dollar cost — all computed locally from transcripts.
+/// </summary>
+public sealed record UsageBreakdown(
+    UsageState State,
+    long GaugeMax,
+    double WindowHours,
+    int MessageCount,
+    long InputTokens,
+    long OutputTokens,
+    long CacheCreationTokens,
+    long CacheReadTokens,
+    double EstimatedCostUsd,
+    IReadOnlyList<ModelUsage> ByModel,
+    DateTimeOffset WindowStart,
+    DateTimeOffset Now);
+
 /// <summary>
 /// Turns raw usage records into a health value. Pure and side-effect free so the window math and
 /// clamping are easy to unit test. "Health" mirrors a Diablo globe: full when little is used,
@@ -39,5 +60,57 @@ public static class UsageCalculator
         double usage = Math.Clamp((double)total / gaugeMax * 100.0, 0.0, 100.0);
         double health = 100.0 - usage;
         return new UsageState(total, usage, health);
+    }
+
+    /// <summary>
+    /// Full reconciliation for the stats panel: token-type totals, per-model rollup, and an
+    /// approximate dollar cost, for records within the rolling window. Pure (no IO).
+    /// </summary>
+    public static UsageBreakdown ComputeBreakdown(
+        IEnumerable<UsageRecord> records,
+        long gaugeMax,
+        double windowHours,
+        DateTimeOffset now)
+    {
+        if (gaugeMax < 1) gaugeMax = 1;
+        if (windowHours <= 0) windowHours = 5.0;
+        var windowStart = now - TimeSpan.FromHours(windowHours);
+
+        long input = 0, output = 0, cacheCreate = 0, cacheRead = 0;
+        int count = 0;
+        double cost = 0;
+        var perModel = new Dictionary<string, (int Count, long Tokens, double Cost)>(StringComparer.Ordinal);
+
+        foreach (var r in records)
+        {
+            if (r.Timestamp < windowStart || r.Timestamp > now)
+                continue;
+
+            input += r.InputTokens;
+            output += r.OutputTokens;
+            cacheCreate += r.CacheCreationTokens;
+            cacheRead += r.CacheReadTokens;
+            count++;
+
+            double c = Pricing.CostOf(r);
+            cost += c;
+
+            perModel.TryGetValue(r.Model, out var agg);
+            perModel[r.Model] = (agg.Count + 1, agg.Tokens + r.Tokens, agg.Cost + c);
+        }
+
+        long total = input + output + cacheCreate + cacheRead;
+        double usage = Math.Clamp((double)total / gaugeMax * 100.0, 0.0, 100.0);
+        var state = new UsageState(total, usage, 100.0 - usage);
+
+        var byModel = perModel
+            .Select(kv => new ModelUsage(kv.Key, kv.Value.Count, kv.Value.Tokens, kv.Value.Cost))
+            .OrderByDescending(m => m.Tokens)
+            .ToList();
+
+        return new UsageBreakdown(
+            state, gaugeMax, windowHours, count,
+            input, output, cacheCreate, cacheRead,
+            cost, byModel, windowStart, now);
     }
 }

@@ -4,8 +4,15 @@ A tiny Diablo-style **health globe** for your Claude Code token usage.
 
 A frameless red orb floats at the bottom-left corner of your screen, just above the taskbar.
 It starts **full** and **drains toward empty** as your recent token usage climbs — an ambient,
-glance-able "how much gas is left in the tank" gauge. Click-through and always-on-top, so it
-never gets in your way.
+glance-able "how much gas is left in the tank" gauge. Always-on-top, and it stays out of your way.
+
+**Interactive:**
+- **Drag** the orb anywhere — its position is remembered across launches.
+- **Hover** to reveal a **✕ close button** above the orb.
+- **Click** the orb to open a **usage stats panel**: token breakdown (input / output / cache
+  write / cache read), message count, an approximate **dollar cost** (from list prices), and a
+  per-model rollup for the rolling window.
+- **System tray → Reset orb position** snaps it back to the default corner.
 
 ```
    _____
@@ -63,7 +70,21 @@ dotnet publish TokenWatcher -c Release
 ```
 
 Double-click the exe to launch. A small red-globe icon appears in the system tray — right-click it
-for **Open config file**, **Reload config**, and **Quit**.
+for **Reset orb position**, **Open config file**, **Reload config**, and **Quit**.
+
+## Why there's no "live API quota" readout
+
+A reasonable ask is "just call the Claude API and show my real remaining limit." That isn't
+possible for a **Pro/Max subscription**:
+
+- Anthropic's usage-reporting surfaces — the **Admin API `usage_report`** and the
+  **`anthropic-ratelimit-*` response headers** — belong to **API-organization accounts** and need
+  an admin/API key (`sk-ant-…`). They don't exist for a subscription authenticated by OAuth.
+- There is **no documented endpoint** that returns a subscription's % of its 5-hour/weekly limit.
+
+So the stats panel does the honest, fully-local thing instead: it reconciles the transcript token
+counts and applies published per-million-token **list prices** (cache writes ×1.25, cache reads
+×0.1) for an approximate cost. Treat the cost and the % as estimates, not billing truth.
 
 ## Configuration
 
@@ -79,8 +100,9 @@ Settings live in a plain JSON file created on first run at
 | `WarnThreshold` | `80` | Usage % at which the orb starts pulsing. |
 | `OrbDiameterPx` | `96` | Orb size in device-independent pixels. |
 | `FallbackBottomOffsetPx` | `48` | Bottom offset used if the taskbar can't be measured. |
-| `LeftMarginPx` | `12` | Gap from the left screen edge. |
-| `BottomGapPx` | `8` | Gap between the orb and the taskbar. |
+| `LeftMarginPx` | `12` | Gap from the left screen edge (default placement). |
+| `BottomGapPx` | `14` | Gap between the orb and the taskbar (default placement). |
+| `PosX` / `PosY` | `null` | Saved orb top-left (physical px), written when you drag it. **Reset orb position** clears these. |
 
 ## Privacy
 
@@ -101,9 +123,11 @@ to count tokens; it never reads message content or transmits anything. It reads
 |---|---|
 | `Config.cs` | Load/save settings, defaults, first-run creation. |
 | `DataReader.cs` | Tolerant JSONL reader + pure `ParseLine`. |
-| `UsageCalculator.cs` | Pure rolling-window math → health. |
-| `OverlayWindow.xaml(.cs)` | The orb: render, drain animation, warning pulse. |
-| `Positioner.cs` / `NativeMethods.cs` | Left-monitor / above-taskbar placement + click-through. |
+| `UsageCalculator.cs` | Pure rolling-window math → health + detailed breakdown. |
+| `Pricing.cs` | List-price table → approximate dollar cost. |
+| `OverlayWindow.xaml(.cs)` | The orb: render, drain, warning pulse, drag, hover-close, click. |
+| `StatsWindow.xaml(.cs)` | The click-to-open local reconciliation panel. |
+| `Positioner.cs` / `NativeMethods.cs` | DPI-correct monitor placement, dragging, panel placement. |
 | `TrayController.cs` | System-tray icon, menu, tooltip. |
 | `App.xaml.cs` | Coordinator: single instance, timer, wiring. |
 | `TokenWatcher.Tests/` | xUnit tests for the calculator and reader. |
