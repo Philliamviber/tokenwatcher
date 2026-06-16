@@ -1,0 +1,874 @@
+{
+  "generatedAt": "2026-06-16T11:34:20.020Z",
+  "pricing": {
+    "inputPerMTok": 3,
+    "outputPerMTok": 15,
+    "proMonthly": 20
+  },
+  "methodologyNote": "Token counts are heuristic estimates, not real API billing data. Methodology: each simulated tool call resends the full growing conversation (system prompt + history) as input; output tokens are the new reasoning/tool-call text only. This models the real \"context snowball\" cost pattern of agentic sessions. Claude Pro is a flat $20/month subscription and does not bill per token — the $ figures here are an API-equivalent cost used purely as a relative cost-intensity proxy.",
+  "totals": {
+    "inputTokens": 1129640,
+    "outputTokens": 14620,
+    "totalTokens": 1144260,
+    "estCost": 3.608,
+    "pctOfProMonthly": 18
+  },
+  "jobs": [
+    {
+      "id": "be45d197",
+      "name": "resume-vscode-work (run 1)",
+      "category": "measured",
+      "date": "2026-06-15",
+      "basis": "22-25 tool calls incl. screenshots/zoom, full 4-step attempt at the scheduled task, blocked by lack of computer-use approval and filesystem access.",
+      "toolCalls": [
+        "ToolSearch",
+        "ToolSearch",
+        "TaskCreate",
+        "TaskCreate",
+        "TaskCreate",
+        "TaskCreate",
+        "TaskCreate",
+        "TaskCreate",
+        "TaskUpdate",
+        "request_access",
+        "request_access",
+        "screenshot",
+        "TaskUpdate",
+        "bash",
+        "bash",
+        "bash",
+        "TaskUpdate",
+        "bash",
+        "bash",
+        "Read",
+        "Glob",
+        "Glob",
+        "zoom",
+        "zoom",
+        "screenshot"
+      ],
+      "inputTokens": 397070,
+      "outputTokens": 3550,
+      "totalTokens": 400620,
+      "estCost": 1.244,
+      "toolCallCount": 25,
+      "avgTokensPerCall": 16025,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "ToolSearch",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 620
+        },
+        {
+          "index": 2,
+          "tool": "ToolSearch",
+          "inputTokens": 10120,
+          "outputTokens": 120,
+          "cumulativeContext": 1240
+        },
+        {
+          "index": 3,
+          "tool": "TaskCreate",
+          "inputTokens": 10740,
+          "outputTokens": 120,
+          "cumulativeContext": 1460
+        },
+        {
+          "index": 4,
+          "tool": "TaskCreate",
+          "inputTokens": 10960,
+          "outputTokens": 120,
+          "cumulativeContext": 1680
+        },
+        {
+          "index": 5,
+          "tool": "TaskCreate",
+          "inputTokens": 11180,
+          "outputTokens": 120,
+          "cumulativeContext": 1900
+        },
+        {
+          "index": 6,
+          "tool": "TaskCreate",
+          "inputTokens": 11400,
+          "outputTokens": 120,
+          "cumulativeContext": 2120
+        },
+        {
+          "index": 7,
+          "tool": "TaskCreate",
+          "inputTokens": 11620,
+          "outputTokens": 120,
+          "cumulativeContext": 2340
+        },
+        {
+          "index": 8,
+          "tool": "TaskCreate",
+          "inputTokens": 11840,
+          "outputTokens": 120,
+          "cumulativeContext": 2560
+        },
+        {
+          "index": 9,
+          "tool": "TaskUpdate",
+          "inputTokens": 12060,
+          "outputTokens": 120,
+          "cumulativeContext": 2760
+        },
+        {
+          "index": 10,
+          "tool": "request_access",
+          "inputTokens": 12260,
+          "outputTokens": 120,
+          "cumulativeContext": 3030
+        },
+        {
+          "index": 11,
+          "tool": "request_access",
+          "inputTokens": 12530,
+          "outputTokens": 120,
+          "cumulativeContext": 3300
+        },
+        {
+          "index": 12,
+          "tool": "screenshot",
+          "inputTokens": 12800,
+          "outputTokens": 120,
+          "cumulativeContext": 5020
+        },
+        {
+          "index": 13,
+          "tool": "TaskUpdate",
+          "inputTokens": 14520,
+          "outputTokens": 120,
+          "cumulativeContext": 5220
+        },
+        {
+          "index": 14,
+          "tool": "bash",
+          "inputTokens": 14720,
+          "outputTokens": 120,
+          "cumulativeContext": 5940
+        },
+        {
+          "index": 15,
+          "tool": "bash",
+          "inputTokens": 15440,
+          "outputTokens": 120,
+          "cumulativeContext": 6660
+        },
+        {
+          "index": 16,
+          "tool": "bash",
+          "inputTokens": 16160,
+          "outputTokens": 120,
+          "cumulativeContext": 7380
+        },
+        {
+          "index": 17,
+          "tool": "TaskUpdate",
+          "inputTokens": 16880,
+          "outputTokens": 120,
+          "cumulativeContext": 7580
+        },
+        {
+          "index": 18,
+          "tool": "bash",
+          "inputTokens": 17080,
+          "outputTokens": 120,
+          "cumulativeContext": 8300
+        },
+        {
+          "index": 19,
+          "tool": "bash",
+          "inputTokens": 17800,
+          "outputTokens": 120,
+          "cumulativeContext": 9020
+        },
+        {
+          "index": 20,
+          "tool": "Read",
+          "inputTokens": 18520,
+          "outputTokens": 120,
+          "cumulativeContext": 9640
+        },
+        {
+          "index": 21,
+          "tool": "Glob",
+          "inputTokens": 19140,
+          "outputTokens": 120,
+          "cumulativeContext": 10060
+        },
+        {
+          "index": 22,
+          "tool": "Glob",
+          "inputTokens": 19560,
+          "outputTokens": 120,
+          "cumulativeContext": 10480
+        },
+        {
+          "index": 23,
+          "tool": "zoom",
+          "inputTokens": 19980,
+          "outputTokens": 120,
+          "cumulativeContext": 12200
+        },
+        {
+          "index": 24,
+          "tool": "zoom",
+          "inputTokens": 21700,
+          "outputTokens": 120,
+          "cumulativeContext": 13920
+        },
+        {
+          "index": 25,
+          "tool": "screenshot",
+          "inputTokens": 23420,
+          "outputTokens": 120,
+          "cumulativeContext": 15640
+        },
+        {
+          "index": 26,
+          "tool": "final answer",
+          "inputTokens": 25140,
+          "outputTokens": 550,
+          "cumulativeContext": 15640
+        }
+      ]
+    },
+    {
+      "id": "meraki-vscode",
+      "name": "MerakiazureSDWANpractices",
+      "category": "named-unrun",
+      "date": null,
+      "noTranscript": true,
+      "basis": "Inferred from the task description: full repo read, multi-domain SD-WAN security/architecture/infrastructure analysis, then generating a rich executive HTML5 presentation.",
+      "toolCalls": [
+        "Read",
+        "Read",
+        "Read",
+        "bash",
+        "bash",
+        "Read",
+        "bash",
+        "Read",
+        "bash",
+        "WebSearch",
+        "bash",
+        "Read",
+        "bash",
+        "bash"
+      ],
+      "inputTokens": 215300,
+      "outputTokens": 2230,
+      "totalTokens": 217530,
+      "estCost": 0.679,
+      "toolCallCount": 14,
+      "avgTokensPerCall": 15538,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "Read",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 620
+        },
+        {
+          "index": 2,
+          "tool": "Read",
+          "inputTokens": 10120,
+          "outputTokens": 120,
+          "cumulativeContext": 1240
+        },
+        {
+          "index": 3,
+          "tool": "Read",
+          "inputTokens": 10740,
+          "outputTokens": 120,
+          "cumulativeContext": 1860
+        },
+        {
+          "index": 4,
+          "tool": "bash",
+          "inputTokens": 11360,
+          "outputTokens": 120,
+          "cumulativeContext": 2580
+        },
+        {
+          "index": 5,
+          "tool": "bash",
+          "inputTokens": 12080,
+          "outputTokens": 120,
+          "cumulativeContext": 3300
+        },
+        {
+          "index": 6,
+          "tool": "Read",
+          "inputTokens": 12800,
+          "outputTokens": 120,
+          "cumulativeContext": 3920
+        },
+        {
+          "index": 7,
+          "tool": "bash",
+          "inputTokens": 13420,
+          "outputTokens": 120,
+          "cumulativeContext": 4640
+        },
+        {
+          "index": 8,
+          "tool": "Read",
+          "inputTokens": 14140,
+          "outputTokens": 120,
+          "cumulativeContext": 5260
+        },
+        {
+          "index": 9,
+          "tool": "bash",
+          "inputTokens": 14760,
+          "outputTokens": 120,
+          "cumulativeContext": 5980
+        },
+        {
+          "index": 10,
+          "tool": "WebSearch",
+          "inputTokens": 15480,
+          "outputTokens": 120,
+          "cumulativeContext": 7300
+        },
+        {
+          "index": 11,
+          "tool": "bash",
+          "inputTokens": 16800,
+          "outputTokens": 120,
+          "cumulativeContext": 8020
+        },
+        {
+          "index": 12,
+          "tool": "Read",
+          "inputTokens": 17520,
+          "outputTokens": 120,
+          "cumulativeContext": 8640
+        },
+        {
+          "index": 13,
+          "tool": "bash",
+          "inputTokens": 18140,
+          "outputTokens": 120,
+          "cumulativeContext": 9360
+        },
+        {
+          "index": 14,
+          "tool": "bash",
+          "inputTokens": 18860,
+          "outputTokens": 120,
+          "cumulativeContext": 10080
+        },
+        {
+          "index": 15,
+          "tool": "final answer",
+          "inputTokens": 19580,
+          "outputTokens": 550,
+          "cumulativeContext": 10080
+        }
+      ]
+    },
+    {
+      "id": "04eb6eee",
+      "name": "scheduled-task creation session",
+      "category": "measured",
+      "date": "2026-06-15",
+      "basis": "8 tool calls: 3x clarifying questions, a skill load, two bash lookups, then the create_scheduled_task call that actually produced the resume-vscode-work task.",
+      "toolCalls": [
+        "AskUserQuestion",
+        "Skill",
+        "AskUserQuestion",
+        "AskUserQuestion",
+        "bash",
+        "ToolSearch",
+        "bash",
+        "create_scheduled_task"
+      ],
+      "inputTokens": 117470,
+      "outputTokens": 1510,
+      "totalTokens": 118980,
+      "estCost": 0.375,
+      "toolCallCount": 8,
+      "avgTokensPerCall": 14873,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "AskUserQuestion",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 370
+        },
+        {
+          "index": 2,
+          "tool": "Skill",
+          "inputTokens": 9870,
+          "outputTokens": 120,
+          "cumulativeContext": 2990
+        },
+        {
+          "index": 3,
+          "tool": "AskUserQuestion",
+          "inputTokens": 12490,
+          "outputTokens": 120,
+          "cumulativeContext": 3360
+        },
+        {
+          "index": 4,
+          "tool": "AskUserQuestion",
+          "inputTokens": 12860,
+          "outputTokens": 120,
+          "cumulativeContext": 3730
+        },
+        {
+          "index": 5,
+          "tool": "bash",
+          "inputTokens": 13230,
+          "outputTokens": 120,
+          "cumulativeContext": 4450
+        },
+        {
+          "index": 6,
+          "tool": "ToolSearch",
+          "inputTokens": 13950,
+          "outputTokens": 120,
+          "cumulativeContext": 5070
+        },
+        {
+          "index": 7,
+          "tool": "bash",
+          "inputTokens": 14570,
+          "outputTokens": 120,
+          "cumulativeContext": 5790
+        },
+        {
+          "index": 8,
+          "tool": "create_scheduled_task",
+          "inputTokens": 15290,
+          "outputTokens": 120,
+          "cumulativeContext": 6210
+        },
+        {
+          "index": 9,
+          "tool": "final answer",
+          "inputTokens": 15710,
+          "outputTokens": 550,
+          "cumulativeContext": 6210
+        }
+      ]
+    },
+    {
+      "id": "githubhardening",
+      "name": "githubhardening",
+      "category": "named-unrun",
+      "date": null,
+      "noTranscript": true,
+      "basis": "Inferred: GitHub repo settings audit (branch protection, secret scanning, CODEOWNERS, workflow permissions) cross-referenced against hardening benchmarks, with a remediation writeup.",
+      "toolCalls": [
+        "bash",
+        "Read",
+        "bash",
+        "WebSearch",
+        "Read",
+        "bash",
+        "Read"
+      ],
+      "inputTokens": 97560,
+      "outputTokens": 1390,
+      "totalTokens": 98950,
+      "estCost": 0.314,
+      "toolCallCount": 7,
+      "avgTokensPerCall": 14136,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "bash",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 720
+        },
+        {
+          "index": 2,
+          "tool": "Read",
+          "inputTokens": 10220,
+          "outputTokens": 120,
+          "cumulativeContext": 1340
+        },
+        {
+          "index": 3,
+          "tool": "bash",
+          "inputTokens": 10840,
+          "outputTokens": 120,
+          "cumulativeContext": 2060
+        },
+        {
+          "index": 4,
+          "tool": "WebSearch",
+          "inputTokens": 11560,
+          "outputTokens": 120,
+          "cumulativeContext": 3380
+        },
+        {
+          "index": 5,
+          "tool": "Read",
+          "inputTokens": 12880,
+          "outputTokens": 120,
+          "cumulativeContext": 4000
+        },
+        {
+          "index": 6,
+          "tool": "bash",
+          "inputTokens": 13500,
+          "outputTokens": 120,
+          "cumulativeContext": 4720
+        },
+        {
+          "index": 7,
+          "tool": "Read",
+          "inputTokens": 14220,
+          "outputTokens": 120,
+          "cumulativeContext": 5340
+        },
+        {
+          "index": 8,
+          "tool": "final answer",
+          "inputTokens": 14840,
+          "outputTokens": 550,
+          "cumulativeContext": 5340
+        }
+      ]
+    },
+    {
+      "id": "unit-test-coverage",
+      "name": "unit-test-coverage (unnamed)",
+      "category": "guess",
+      "date": null,
+      "noTranscript": true,
+      "aiSummary": "No transcript or name evidence exists for this job. Guessed purely from naming-pattern proximity to githubhardening and the task description's claim of \"10+ jobs created in the last two hours\" in what looks like a CI/testing-focused repo — plausibly a job to assess or improve unit test coverage.",
+      "basis": "AI-inferred guess, not measured.",
+      "toolCalls": [
+        "bash",
+        "Read",
+        "bash",
+        "Read",
+        "bash"
+      ],
+      "inputTokens": 67200,
+      "outputTokens": 1150,
+      "totalTokens": 68350,
+      "estCost": 0.219,
+      "toolCallCount": 5,
+      "avgTokensPerCall": 13670,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "bash",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 720
+        },
+        {
+          "index": 2,
+          "tool": "Read",
+          "inputTokens": 10220,
+          "outputTokens": 120,
+          "cumulativeContext": 1340
+        },
+        {
+          "index": 3,
+          "tool": "bash",
+          "inputTokens": 10840,
+          "outputTokens": 120,
+          "cumulativeContext": 2060
+        },
+        {
+          "index": 4,
+          "tool": "Read",
+          "inputTokens": 11560,
+          "outputTokens": 120,
+          "cumulativeContext": 2680
+        },
+        {
+          "index": 5,
+          "tool": "bash",
+          "inputTokens": 12180,
+          "outputTokens": 120,
+          "cumulativeContext": 3400
+        },
+        {
+          "index": 6,
+          "tool": "final answer",
+          "inputTokens": 12900,
+          "outputTokens": 550,
+          "cumulativeContext": 3400
+        }
+      ]
+    },
+    {
+      "id": "9332fc22",
+      "name": "Meraki scheduled-task setup session",
+      "category": "measured",
+      "date": "2026-06-15",
+      "basis": "5 tool calls, interrupted twice by hitting the session/credit limit (context partially rebuilt each resume).",
+      "toolCalls": [
+        "ToolSearch",
+        "bash",
+        "list_sessions",
+        "bash",
+        "list_sessions"
+      ],
+      "inputTokens": 66500,
+      "outputTokens": 1150,
+      "totalTokens": 67650,
+      "estCost": 0.217,
+      "toolCallCount": 5,
+      "avgTokensPerCall": 13530,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "ToolSearch",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 620
+        },
+        {
+          "index": 2,
+          "tool": "bash",
+          "inputTokens": 10120,
+          "outputTokens": 120,
+          "cumulativeContext": 1340
+        },
+        {
+          "index": 3,
+          "tool": "list_sessions",
+          "inputTokens": 10840,
+          "outputTokens": 120,
+          "cumulativeContext": 1860
+        },
+        {
+          "index": 4,
+          "tool": "bash",
+          "inputTokens": 11360,
+          "outputTokens": 120,
+          "cumulativeContext": 2580
+        },
+        {
+          "index": 5,
+          "tool": "list_sessions",
+          "inputTokens": 12080,
+          "outputTokens": 120,
+          "cumulativeContext": 3100
+        },
+        {
+          "index": 6,
+          "tool": "final answer",
+          "inputTokens": 12600,
+          "outputTokens": 550,
+          "cumulativeContext": 3100
+        }
+      ]
+    },
+    {
+      "id": "docs-generation",
+      "name": "docs-generation (unnamed)",
+      "category": "guess",
+      "date": null,
+      "noTranscript": true,
+      "aiSummary": "No evidence exists for this job. Guessed given the Meraki executive-presentation work nearby — plausibly a documentation-generation pass over the same repository.",
+      "basis": "AI-inferred guess, not measured.",
+      "toolCalls": [
+        "Read",
+        "bash",
+        "Read",
+        "bash"
+      ],
+      "inputTokens": 54100,
+      "outputTokens": 1030,
+      "totalTokens": 55130,
+      "estCost": 0.178,
+      "toolCallCount": 4,
+      "avgTokensPerCall": 13783,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "Read",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 620
+        },
+        {
+          "index": 2,
+          "tool": "bash",
+          "inputTokens": 10120,
+          "outputTokens": 120,
+          "cumulativeContext": 1340
+        },
+        {
+          "index": 3,
+          "tool": "Read",
+          "inputTokens": 10840,
+          "outputTokens": 120,
+          "cumulativeContext": 1960
+        },
+        {
+          "index": 4,
+          "tool": "bash",
+          "inputTokens": 11460,
+          "outputTokens": 120,
+          "cumulativeContext": 2680
+        },
+        {
+          "index": 5,
+          "tool": "final answer",
+          "inputTokens": 12180,
+          "outputTokens": 550,
+          "cumulativeContext": 2680
+        }
+      ]
+    },
+    {
+      "id": "1d0976a2",
+      "name": "resume-vscode-work (run 2)",
+      "category": "measured",
+      "date": "2026-06-14",
+      "basis": "4 tool calls, quick blocked report, no screenshots attempted.",
+      "toolCalls": [
+        "Read",
+        "request_access",
+        "bash",
+        "bash"
+      ],
+      "inputTokens": 52950,
+      "outputTokens": 1030,
+      "totalTokens": 53980,
+      "estCost": 0.174,
+      "toolCallCount": 4,
+      "avgTokensPerCall": 13495,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "Read",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 620
+        },
+        {
+          "index": 2,
+          "tool": "request_access",
+          "inputTokens": 10120,
+          "outputTokens": 120,
+          "cumulativeContext": 890
+        },
+        {
+          "index": 3,
+          "tool": "bash",
+          "inputTokens": 10390,
+          "outputTokens": 120,
+          "cumulativeContext": 1610
+        },
+        {
+          "index": 4,
+          "tool": "bash",
+          "inputTokens": 11110,
+          "outputTokens": 120,
+          "cumulativeContext": 2330
+        },
+        {
+          "index": 5,
+          "tool": "final answer",
+          "inputTokens": 11830,
+          "outputTokens": 550,
+          "cumulativeContext": 2330
+        }
+      ]
+    },
+    {
+      "id": "dependency-audit",
+      "name": "dependency-audit (unnamed)",
+      "category": "guess",
+      "date": null,
+      "noTranscript": true,
+      "aiSummary": "No evidence exists for this job. Guessed as a plausible companion to githubhardening — repos that get branch-protection hardening often get a dependency/Dependabot audit in the same pass.",
+      "basis": "AI-inferred guess, not measured.",
+      "toolCalls": [
+        "bash",
+        "Read",
+        "bash"
+      ],
+      "inputTokens": 42120,
+      "outputTokens": 910,
+      "totalTokens": 43030,
+      "estCost": 0.14,
+      "toolCallCount": 3,
+      "avgTokensPerCall": 14343,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "bash",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 720
+        },
+        {
+          "index": 2,
+          "tool": "Read",
+          "inputTokens": 10220,
+          "outputTokens": 120,
+          "cumulativeContext": 1340
+        },
+        {
+          "index": 3,
+          "tool": "bash",
+          "inputTokens": 10840,
+          "outputTokens": 120,
+          "cumulativeContext": 2060
+        },
+        {
+          "index": 4,
+          "tool": "final answer",
+          "inputTokens": 11560,
+          "outputTokens": 550,
+          "cumulativeContext": 2060
+        }
+      ]
+    },
+    {
+      "id": "b2852856",
+      "name": "scheduled-task setup (abandoned)",
+      "category": "measured",
+      "date": "2026-06-15",
+      "basis": "1 tool call only; user appears to have left before finishing the setup flow.",
+      "toolCalls": [
+        "AskUserQuestion"
+      ],
+      "inputTokens": 19370,
+      "outputTokens": 670,
+      "totalTokens": 20040,
+      "estCost": 0.068,
+      "toolCallCount": 1,
+      "avgTokensPerCall": 20040,
+      "timeline": [
+        {
+          "index": 1,
+          "tool": "AskUserQuestion",
+          "inputTokens": 9500,
+          "outputTokens": 120,
+          "cumulativeContext": 370
+        },
+        {
+          "index": 2,
+          "tool": "final answer",
+          "inputTokens": 9870,
+          "outputTokens": 550,
+          "cumulativeContext": 370
+        }
+      ]
+    }
+  ]
+}
