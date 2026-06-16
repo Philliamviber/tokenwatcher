@@ -12,13 +12,13 @@ using static TokenWatcher.NativeMethods;
 /// </summary>
 internal static class Positioner
 {
-    /// <summary>
-    /// Window height / orb diameter. The window has a small chrome strip above the globe for the
-    /// hover-only close button (authored 100 wide × 126 tall in OverlayWindow.xaml).
-    /// </summary>
-    public const double WindowAspect = 126.0 / 100.0;
+    // Window size relative to a single globe diameter. The window holds two globes side by side
+    // plus a chrome strip on top (authored 212 wide × 126 tall in OverlayWindow.xaml).
+    private const double WidthRatio = 212.0 / 100.0;
+    private const double HeightRatio = 126.0 / 100.0;
 
-    private static int WindowHeight(int orbSize) => (int)Math.Round(orbSize * WindowAspect);
+    private static int WindowWidth(int orbSize) => (int)Math.Round(orbSize * WidthRatio);
+    private static int WindowHeight(int orbSize) => (int)Math.Round(orbSize * HeightRatio);
 
     /// <summary>
     /// Interactive overlay styles: layered (for transparency), tool-window (out of Alt+Tab),
@@ -76,10 +76,10 @@ internal static class Positioner
         Apply(hwnd, x, y, size);
     }
 
-    /// <summary>Moves+sizes the window (width = orb diameter, height = aspect) topmost. Physical px.</summary>
+    /// <summary>Moves+sizes the window (two globes + chrome) and forces it topmost. Physical px.</summary>
     public static void Apply(IntPtr hwnd, int x, int y, int orbSizePx)
     {
-        SetWindowPos(hwnd, HWND_TOPMOST, x, y, orbSizePx, WindowHeight(orbSizePx),
+        SetWindowPos(hwnd, HWND_TOPMOST, x, y, WindowWidth(orbSizePx), WindowHeight(orbSizePx),
             SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 

@@ -11,18 +11,23 @@ namespace TokenWatcher;
 /// </summary>
 public sealed class Config
 {
-    /// <summary>
-    /// The "full tank" size, in tokens, for the rolling window. The orb is full at 0 tokens
-    /// and empty once rolling usage reaches this value. This is a personal gauge, NOT your exact
-    /// Claude account limit (that number is server-side and not stored locally).
-    /// NOTE: the token sum includes cache-read tokens, which are re-counted every message and can
-    /// run to millions per window for heavy users — so this default is intentionally large. If the
-    /// orb starts empty, raise this; if it never drains, lower it. Tune to taste.
-    /// </summary>
-    public long GaugeMax { get; set; } = 2_000_000;
+    // Two rolling windows mirror Claude's two real limits: a ~5-hour "session" (blue mana globe)
+    // and a ~7-day "weekly" (red health globe). Each has its own gauge max — the token total that
+    // means "empty". These are personal gauges you calibrate, NOT the server's exact limits (no
+    // API exposes those for a Pro/Max subscription). The token sum includes cache-read tokens,
+    // which are re-counted every message and run large, so the defaults are intentionally big.
 
-    /// <summary>Length of the rolling usage window, in hours. Claude's primary limit is ~5h.</summary>
-    public double WindowHours { get; set; } = 5.0;
+    /// <summary>Blue mana globe: 5-hour "session" window length, in hours.</summary>
+    public double SessionWindowHours { get; set; } = 5.0;
+
+    /// <summary>Tokens that equal an empty 5-hour session (blue mana globe full tank).</summary>
+    public long SessionGaugeMax { get; set; } = 2_000_000;
+
+    /// <summary>Red health globe: 7-day "weekly" window length, in hours (168 = 7 days).</summary>
+    public double WeeklyWindowHours { get; set; } = 168.0;
+
+    /// <summary>Tokens that equal an empty weekly window (red health globe full tank).</summary>
+    public long WeeklyGaugeMax { get; set; } = 20_000_000;
 
     /// <summary>How often to re-read transcripts and recompute, in seconds. Minimum enforced at 10.</summary>
     public int RefreshSeconds { get; set; } = 10;
@@ -99,8 +104,10 @@ public sealed class Config
     /// <summary>Clamps values into safe ranges so a hand-edited file can't break the app.</summary>
     public void Normalize()
     {
-        if (GaugeMax < 1) GaugeMax = 1;
-        if (WindowHours <= 0) WindowHours = 5.0;
+        if (SessionGaugeMax < 1) SessionGaugeMax = 1;
+        if (SessionWindowHours <= 0) SessionWindowHours = 5.0;
+        if (WeeklyGaugeMax < 1) WeeklyGaugeMax = 1;
+        if (WeeklyWindowHours <= 0) WeeklyWindowHours = 168.0;
         if (RefreshSeconds < 10) RefreshSeconds = 10;
         Opacity = Math.Clamp(Opacity, 10, 100);
         WarnThreshold = Math.Clamp(WarnThreshold, 1, 99);

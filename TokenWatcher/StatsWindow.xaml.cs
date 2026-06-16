@@ -22,48 +22,65 @@ public partial class StatsWindow : Window
         MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
     }
 
+    private const double BarWidth = 308; // panel inner width (340 − 2×16 padding)
     private static string N(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
 
-    /// <summary>Populates the panel from a freshly computed breakdown.</summary>
-    public void Render(UsageBreakdown b)
+    /// <summary>Populates the panel from the latest session (5h) and weekly (7d) breakdowns.</summary>
+    public void Render(UsageBreakdown session, UsageBreakdown weekly)
     {
-        WindowLine.Text = $"Rolling {b.WindowHours:0.#}h window · updated {b.Now.LocalDateTime:HH:mm:ss}";
+        UpdatedLine.Text = $"updated {weekly.Now.LocalDateTime:HH:mm:ss}";
 
-        UsagePct.Text = $"{b.State.UsagePercent:0}%";
-        GaugeLine.Text = $"{N(b.State.RollingTokens)} / {N(b.GaugeMax)} tokens (gauge max)";
-        GaugeFill.Width = Math.Max(0, Math.Min(1, b.State.UsagePercent / 100.0)) * 308; // panel inner width
+        // Blue mana = remaining session capacity (inverse of used).
+        SUsagePct.Text = $"{session.State.UsagePercent:0}% used";
+        SManaLine.Text = $"mana {session.State.HealthPercent:0}%";
+        SGaugeFill.Width = Frac(session.State.UsagePercent) * BarWidth;
+        SGaugeLine.Text = $"{N(session.State.RollingTokens)} / {N(session.GaugeMax)} tokens (gauge max)";
+        SReset.Text = ReliefText(session);
 
-        // Colour the headline by severity.
-        var color = b.State.UsagePercent >= 80 ? Color.FromRgb(0xFF, 0x6B, 0x6B)
-                  : b.State.UsagePercent >= 50 ? Color.FromRgb(0xFF, 0xB0, 0x4B)
-                  : Color.FromRgb(0x7F, 0xD1, 0x7F);
-        UsagePct.Foreground = new SolidColorBrush(color);
-        GaugeFill.Background = new SolidColorBrush(color);
+        WUsagePct.Text = $"{weekly.State.UsagePercent:0}% used";
+        WHealthLine.Text = $"health {weekly.State.HealthPercent:0}%";
+        WGaugeFill.Width = Frac(weekly.State.UsagePercent) * BarWidth;
+        WGaugeLine.Text = $"{N(weekly.State.RollingTokens)} / {N(weekly.GaugeMax)} tokens (gauge max)";
+        WReset.Text = ReliefText(weekly);
 
-        TInput.Text = N(b.InputTokens);
-        TOutput.Text = N(b.OutputTokens);
-        TCacheW.Text = N(b.CacheCreationTokens);
-        TCacheR.Text = N(b.CacheReadTokens);
-        TTotal.Text = N(b.State.RollingTokens);
+        // Detailed breakdown is the weekly window (the superset).
+        TInput.Text = N(weekly.InputTokens);
+        TOutput.Text = N(weekly.OutputTokens);
+        TCacheW.Text = N(weekly.CacheCreationTokens);
+        TCacheR.Text = N(weekly.CacheReadTokens);
+        TTotal.Text = N(weekly.State.RollingTokens);
 
-        MsgLine.Text = $"{b.MessageCount} message{(b.MessageCount == 1 ? "" : "s")}";
-        CostLine.Text = $"≈ ${b.EstimatedCostUsd:0.00}";
+        MsgLine.Text = $"{weekly.MessageCount} message{(weekly.MessageCount == 1 ? "" : "s")}";
+        CostLine.Text = $"≈ ${weekly.EstimatedCostUsd:0.00}";
 
         ModelList.Children.Clear();
-        if (b.ByModel.Count == 0)
-        {
+        if (weekly.ByModel.Count == 0)
             ModelList.Children.Add(MutedRow("No activity in this window"));
-        }
         else
-        {
-            foreach (var m in b.ByModel)
+            foreach (var m in weekly.ByModel)
                 ModelList.Children.Add(ModelRow(m));
-        }
 
         Footnote.Text =
-            "Estimate from local ~/.claude transcripts — tokens summed over the window vs your " +
-            "configurable gauge max, cost from list prices. This is NOT your exact Claude account " +
-            "limit: no API exposes a Pro/Max subscription's remaining quota. Drag the orb to move it.";
+            "Local estimate from ~/.claude transcripts: tokens summed over each rolling window vs a " +
+            "gauge max you set, cost from list prices. These are NOT your exact Claude limits — no API " +
+            "exposes a Pro/Max subscription's quota. \"Frees up\" is when the oldest usage in the window " +
+            "ages out (rolling, not a hard reset). Drag a globe to move; click to toggle this panel.";
+    }
+
+    private static double Frac(double percent) => Math.Max(0, Math.Min(1, percent / 100.0));
+
+    private static string ReliefText(UsageBreakdown b)
+    {
+        if (b.NextRelief is not { } t)
+            return "no usage in window";
+        var local = t.LocalDateTime;
+        var span = t - b.Now;
+        if (span <= TimeSpan.Zero)
+            return "capacity returning now";
+        string when = span.TotalHours >= 1
+            ? $"{(int)span.TotalHours}h {span.Minutes}m"
+            : $"{span.Minutes}m";
+        return $"oldest usage frees up ≈ {local:HH:mm}  (in {when})";
     }
 
     private static UIElement ModelRow(ModelUsage m)

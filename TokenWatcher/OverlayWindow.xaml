@@ -13,17 +13,17 @@
         SnapsToDevicePixels="True"
         UseLayoutRounding="True">
 
-    <!-- Authored at 100 wide x 126 tall: a 26-unit chrome strip on top for the hover-only
-         close button, and the 100x100 globe below. A Stretch="Fill" Viewbox scales this to the
-         window, whose physical size keeps the same 100:126 aspect, so nothing distorts. -->
+    <!-- Authored at 212 wide x 126 tall: a 26-unit chrome strip (close button) over two 100x100
+         globes side by side - red "health" = weekly (7d) usage, blue "mana" = 5h session usage
+         (inverse fill). Stretch="Fill" scales to the window, which keeps the same 212:126 aspect. -->
     <Viewbox Stretch="Fill">
-        <Grid Width="100" Height="126">
+        <Grid Width="212" Height="126">
             <Grid.RowDefinitions>
                 <RowDefinition Height="26"/>
                 <RowDefinition Height="100"/>
             </Grid.RowDefinitions>
 
-            <!-- Close button: shown only while the pointer is over the orb (toggled in code). -->
+            <!-- Close button: shown only while hovering (toggled in code). -->
             <Border x:Name="CloseButton" Grid.Row="0" Width="20" Height="20"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
                     CornerRadius="10" Background="#CC202020" BorderBrush="#FF5A5A5A"
@@ -33,71 +33,128 @@
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
 
-            <!-- The globe (same artwork as before), in the lower row. -->
-            <Grid Grid.Row="1" Width="100" Height="100">
-                <Ellipse x:Name="GlowRing" Width="100" Height="100" Opacity="0">
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#00FF2A2A" Offset="0.7"/>
-                            <GradientStop Color="#CCFF2A2A" Offset="1.0"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
 
-                <Grid Width="92" Height="92">
-                    <Grid.Clip>
-                        <EllipseGeometry Center="46,46" RadiusX="46" RadiusY="46"/>
-                    </Grid.Clip>
-
-                    <Rectangle>
-                        <Rectangle.Fill>
-                            <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.7" RadiusY="0.7">
-                                <GradientStop Color="#FF2A0606" Offset="0.0"/>
-                                <GradientStop Color="#FF120202" Offset="1.0"/>
-                            </RadialGradientBrush>
-                        </Rectangle.Fill>
-                    </Rectangle>
-
-                    <Rectangle x:Name="Liquid" VerticalAlignment="Bottom" Height="92">
-                        <Rectangle.Fill>
-                            <LinearGradientBrush x:Name="LiquidBrush" StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#FFFF4B4B" Offset="0.0"/>
-                                <GradientStop Color="#FFD61010" Offset="0.45"/>
-                                <GradientStop Color="#FF8B0000" Offset="1.0"/>
-                            </LinearGradientBrush>
-                        </Rectangle.Fill>
-                    </Rectangle>
-
-                    <Rectangle x:Name="Surface" VerticalAlignment="Bottom" Height="92" IsHitTestVisible="False">
-                        <Rectangle.Fill>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#66FFFFFF" Offset="0.0"/>
-                                <GradientStop Color="#00FFFFFF" Offset="0.08"/>
-                            </LinearGradientBrush>
-                        </Rectangle.Fill>
-                    </Rectangle>
-
-                    <Ellipse Width="44" Height="30" Margin="10,8,0,0"
-                             HorizontalAlignment="Left" VerticalAlignment="Top">
+                <!-- RED health globe (weekly) -->
+                <Grid Grid.Column="0" Width="100" Height="100">
+                    <Ellipse x:Name="GlowRing" Width="100" Height="100" Opacity="0">
                         <Ellipse.Fill>
-                            <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.6" RadiusY="0.6">
-                                <GradientStop Color="#88FFFFFF" Offset="0.0"/>
-                                <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#00FF2A2A" Offset="0.7"/>
+                                <GradientStop Color="#CCFF2A2A" Offset="1.0"/>
                             </RadialGradientBrush>
                         </Ellipse.Fill>
                     </Ellipse>
+                    <Grid Width="92" Height="92">
+                        <Grid.Clip><EllipseGeometry Center="46,46" RadiusX="46" RadiusY="46"/></Grid.Clip>
+                        <Rectangle>
+                            <Rectangle.Fill>
+                                <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.7" RadiusY="0.7">
+                                    <GradientStop Color="#FF2A0606" Offset="0.0"/>
+                                    <GradientStop Color="#FF120202" Offset="1.0"/>
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle x:Name="Liquid" VerticalAlignment="Bottom" Height="92">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#FFFF4B4B" Offset="0.0"/>
+                                    <GradientStop Color="#FFD61010" Offset="0.45"/>
+                                    <GradientStop Color="#FF8B0000" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle x:Name="Surface" VerticalAlignment="Bottom" Height="92" IsHitTestVisible="False">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#66FFFFFF" Offset="0.0"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="0.08"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Ellipse Width="44" Height="30" Margin="10,8,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.6" RadiusY="0.6">
+                                    <GradientStop Color="#88FFFFFF" Offset="0.0"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
+                    <Ellipse Width="98" Height="98" StrokeThickness="3">
+                        <Ellipse.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF5A5A5A" Offset="0.0"/>
+                                <GradientStop Color="#FF1A1A1A" Offset="0.5"/>
+                                <GradientStop Color="#FF000000" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Ellipse.Stroke>
+                    </Ellipse>
+                    <Ellipse Width="92" Height="92" Stroke="#55000000" StrokeThickness="1"/>
                 </Grid>
 
-                <Ellipse Width="98" Height="98" StrokeThickness="3">
-                    <Ellipse.Stroke>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#FF5A5A5A" Offset="0.0"/>
-                            <GradientStop Color="#FF1A1A1A" Offset="0.5"/>
-                            <GradientStop Color="#FF000000" Offset="1.0"/>
-                        </LinearGradientBrush>
-                    </Ellipse.Stroke>
-                </Ellipse>
-                <Ellipse Width="92" Height="92" Stroke="#55000000" StrokeThickness="1"/>
+                <!-- BLUE mana globe (5h session, inverse fill) -->
+                <Grid Grid.Column="2" Width="100" Height="100">
+                    <Ellipse x:Name="ManaGlow" Width="100" Height="100" Opacity="0">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#002A6BFF" Offset="0.7"/>
+                                <GradientStop Color="#CC2A6BFF" Offset="1.0"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Grid Width="92" Height="92">
+                        <Grid.Clip><EllipseGeometry Center="46,46" RadiusX="46" RadiusY="46"/></Grid.Clip>
+                        <Rectangle>
+                            <Rectangle.Fill>
+                                <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.7" RadiusY="0.7">
+                                    <GradientStop Color="#FF06112A" Offset="0.0"/>
+                                    <GradientStop Color="#FF020A18" Offset="1.0"/>
+                                </RadialGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle x:Name="ManaLiquid" VerticalAlignment="Bottom" Height="92">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#FF6FB6FF" Offset="0.0"/>
+                                    <GradientStop Color="#FF1E73E8" Offset="0.45"/>
+                                    <GradientStop Color="#FF0A2E8B" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle x:Name="ManaSurface" VerticalAlignment="Bottom" Height="92" IsHitTestVisible="False">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#66FFFFFF" Offset="0.0"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="0.08"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Ellipse Width="44" Height="30" Margin="10,8,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush GradientOrigin="0.35,0.3" Center="0.5,0.5" RadiusX="0.6" RadiusY="0.6">
+                                    <GradientStop Color="#88FFFFFF" Offset="0.0"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
+                    <Ellipse Width="98" Height="98" StrokeThickness="3">
+                        <Ellipse.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF5A5A5A" Offset="0.0"/>
+                                <GradientStop Color="#FF1A1A1A" Offset="0.5"/>
+                                <GradientStop Color="#FF000000" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Ellipse.Stroke>
+                    </Ellipse>
+                    <Ellipse Width="92" Height="92" Stroke="#55000000" StrokeThickness="1"/>
+                </Grid>
             </Grid>
         </Grid>
     </Viewbox>

@@ -25,7 +25,8 @@ public sealed record UsageBreakdown(
     double EstimatedCostUsd,
     IReadOnlyList<ModelUsage> ByModel,
     DateTimeOffset WindowStart,
-    DateTimeOffset Now);
+    DateTimeOffset Now,
+    DateTimeOffset? NextRelief);
 
 /// <summary>
 /// Turns raw usage records into a health value. Pure and side-effect free so the window math and
@@ -79,12 +80,16 @@ public static class UsageCalculator
         long input = 0, output = 0, cacheCreate = 0, cacheRead = 0;
         int count = 0;
         double cost = 0;
+        DateTimeOffset? earliest = null;
         var perModel = new Dictionary<string, (int Count, long Tokens, double Cost)>(StringComparer.Ordinal);
 
         foreach (var r in records)
         {
             if (r.Timestamp < windowStart || r.Timestamp > now)
                 continue;
+
+            if (earliest is null || r.Timestamp < earliest)
+                earliest = r.Timestamp;
 
             input += r.InputTokens;
             output += r.OutputTokens;
@@ -108,9 +113,14 @@ public static class UsageCalculator
             .OrderByDescending(m => m.Tokens)
             .ToList();
 
+        // Rolling windows don't "reset" at a fixed time — usage from each message expires
+        // windowHours after it happened. The soonest capacity returns is when the oldest in-window
+        // message ages out. That's an approximation of "when it frees up", not a hard reset.
+        DateTimeOffset? nextRelief = earliest is { } e ? e + TimeSpan.FromHours(windowHours) : null;
+
         return new UsageBreakdown(
             state, gaugeMax, windowHours, count,
             input, output, cacheCreate, cacheRead,
-            cost, byModel, windowStart, now);
+            cost, byModel, windowStart, now, nextRelief);
     }
 }

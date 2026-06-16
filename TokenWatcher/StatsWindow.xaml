@@ -10,7 +10,7 @@
         Topmost="True"
         SizeToContent="WidthAndHeight">
 
-    <Border CornerRadius="10" Background="#F2151515" BorderBrush="#FF8B0000" BorderThickness="1"
+    <Border CornerRadius="10" Background="#F2151515" BorderBrush="#FF444444" BorderThickness="1"
             Padding="16" Width="340">
         <Border.Effect>
             <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="0" Opacity="0.6"/>
@@ -20,8 +20,8 @@
             <!-- Header -->
             <Grid>
                 <StackPanel>
-                    <TextBlock Text="TokenWatcher" Foreground="#FFFF5555" FontSize="15" FontWeight="Bold"/>
-                    <TextBlock x:Name="WindowLine" Foreground="#FF9A9A9A" FontSize="11"/>
+                    <TextBlock Text="TokenWatcher" Foreground="#FFEAEAEA" FontSize="15" FontWeight="Bold"/>
+                    <TextBlock x:Name="UpdatedLine" Foreground="#FF9A9A9A" FontSize="11"/>
                 </StackPanel>
                 <Border x:Name="CloseButton" Width="22" Height="22" CornerRadius="11"
                         Background="#33FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -31,20 +31,33 @@
                 </Border>
             </Grid>
 
-            <!-- Headline gauge -->
-            <StackPanel Orientation="Horizontal" Margin="0,12,0,4">
-                <TextBlock x:Name="UsagePct" Foreground="#FFFF4B4B" FontSize="34" FontWeight="Bold"/>
-                <TextBlock Text="used" Foreground="#FF9A9A9A" FontSize="13" VerticalAlignment="Bottom" Margin="6,0,0,7"/>
-            </StackPanel>
-            <TextBlock x:Name="GaugeLine" Foreground="#FFBDBDBD" FontSize="12" Margin="0,0,0,4"/>
-            <!-- Mini gauge bar -->
-            <Border Height="8" CornerRadius="4" Background="#FF2A2A2A" Margin="0,2,0,12">
-                <Border x:Name="GaugeFill" HorizontalAlignment="Left" CornerRadius="4" Background="#FFD61010"/>
+            <!-- SESSION (blue mana) -->
+            <TextBlock Text="SESSION · 5-hour" Foreground="#FF6FB6FF" FontSize="11" FontWeight="Bold" Margin="0,12,0,2"/>
+            <Grid>
+                <TextBlock x:Name="SUsagePct" Foreground="#FF6FB6FF" FontSize="22" FontWeight="Bold" HorizontalAlignment="Left"/>
+                <TextBlock x:Name="SManaLine" Foreground="#FF9A9A9A" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+            </Grid>
+            <Border Height="7" CornerRadius="4" Background="#FF22272E" Margin="0,3,0,2">
+                <Border x:Name="SGaugeFill" HorizontalAlignment="Left" CornerRadius="4" Background="#FF1E73E8"/>
             </Border>
+            <TextBlock x:Name="SGaugeLine" Foreground="#FFBDBDBD" FontSize="11"/>
+            <TextBlock x:Name="SReset" Foreground="#FF8A8A8A" FontSize="10"/>
 
-            <!-- Token breakdown -->
-            <TextBlock Text="Token breakdown (rolling window)" Foreground="#FF8A8A8A" FontSize="11" Margin="0,0,0,4"/>
-            <Grid Margin="0,0,0,10">
+            <!-- WEEKLY (red health) -->
+            <TextBlock Text="WEEKLY · 7-day" Foreground="#FFFF6B6B" FontSize="11" FontWeight="Bold" Margin="0,12,0,2"/>
+            <Grid>
+                <TextBlock x:Name="WUsagePct" Foreground="#FFFF6B6B" FontSize="22" FontWeight="Bold" HorizontalAlignment="Left"/>
+                <TextBlock x:Name="WHealthLine" Foreground="#FF9A9A9A" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+            </Grid>
+            <Border Height="7" CornerRadius="4" Background="#FF2A2222" Margin="0,3,0,2">
+                <Border x:Name="WGaugeFill" HorizontalAlignment="Left" CornerRadius="4" Background="#FFD61010"/>
+            </Border>
+            <TextBlock x:Name="WGaugeLine" Foreground="#FFBDBDBD" FontSize="11"/>
+            <TextBlock x:Name="WReset" Foreground="#FF8A8A8A" FontSize="10"/>
+
+            <!-- Weekly token breakdown -->
+            <TextBlock Text="Token breakdown (7-day window)" Foreground="#FF8A8A8A" FontSize="11" Margin="0,12,0,4"/>
+            <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -65,17 +78,14 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Messages + cost -->
-            <Grid Margin="0,0,0,10">
+            <Grid Margin="0,0,0,8">
                 <TextBlock x:Name="MsgLine" Foreground="#FFBDBDBD" FontSize="12" HorizontalAlignment="Left"/>
                 <TextBlock x:Name="CostLine" Foreground="#FF7FD17F" FontSize="12" HorizontalAlignment="Right"/>
             </Grid>
 
-            <!-- Per-model -->
-            <TextBlock Text="By model" Foreground="#FF8A8A8A" FontSize="11" Margin="0,0,0,4"/>
+            <TextBlock Text="By model (7-day)" Foreground="#FF8A8A8A" FontSize="11" Margin="0,0,0,4"/>
             <StackPanel x:Name="ModelList" Margin="0,0,0,8"/>
 
-            <!-- Footnote -->
             <Border Background="#22FFFFFF" CornerRadius="6" Padding="8" Margin="0,4,0,0">
                 <TextBlock x:Name="Footnote" Foreground="#FF9A9A9A" FontSize="10" TextWrapping="Wrap"/>
             </Border>

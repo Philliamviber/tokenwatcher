@@ -22,8 +22,10 @@ public partial class OverlayWindow : Window
     private readonly Action<int, int> _onMoved;            // persist new top-left (physical px)
 
     private Config _config;
-    private Storyboard? _pulse;
-    private bool _warningActive;
+    private Storyboard? _redPulse;
+    private Storyboard? _bluePulse;
+    private bool _redWarn;
+    private bool _blueWarn;
 
     private bool _dragging;
     private bool _moved;
@@ -126,43 +128,52 @@ public partial class OverlayWindow : Window
     }
 
     // --- Rendering -------------------------------------------------------------------------
-    public void UpdateState(UsageState state)
+    /// <summary>Red globe = weekly (7d) usage; blue mana globe = 5h session usage. Both fill to
+    /// their HealthPercent (remaining), so the mana globe is the inverse of session-used.</summary>
+    public void UpdateState(UsageState weekly, UsageState session)
     {
-        double targetHeight = Math.Clamp(state.HealthPercent / 100.0 * InnerSize, 0, InnerSize);
+        Fill(Liquid, Surface, weekly.HealthPercent);
+        Fill(ManaLiquid, ManaSurface, session.HealthPercent);
 
-        var anim = new DoubleAnimation(targetHeight, DrainDuration)
+        _redWarn = SetPulse(GlowRing, ref _redPulse, _redWarn, weekly.UsagePercent >= _config.WarnThreshold);
+        _blueWarn = SetPulse(ManaGlow, ref _bluePulse, _blueWarn, session.UsagePercent >= _config.WarnThreshold);
+    }
+
+    private static void Fill(System.Windows.Shapes.Rectangle liquid, System.Windows.Shapes.Rectangle surface, double healthPercent)
+    {
+        double target = Math.Clamp(healthPercent / 100.0 * InnerSize, 0, InnerSize);
+        var anim = new DoubleAnimation(target, DrainDuration)
         {
             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut },
         };
-        Liquid.BeginAnimation(HeightProperty, anim);
-        Surface.BeginAnimation(HeightProperty, anim);
-
-        SetWarning(state.UsagePercent >= _config.WarnThreshold);
+        liquid.BeginAnimation(HeightProperty, anim);
+        surface.BeginAnimation(HeightProperty, anim);
     }
 
-    private void SetWarning(bool on)
+    /// <summary>Starts/stops a pulsing glow on a globe; returns the new active state.</summary>
+    private static bool SetPulse(UIElement glow, ref Storyboard? sb, bool active, bool on)
     {
-        if (on == _warningActive)
-            return;
-        _warningActive = on;
+        if (on == active)
+            return active;
 
         if (on)
         {
-            _pulse = new Storyboard { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = true };
-            var glow = new DoubleAnimation(0.15, 0.85, TimeSpan.FromMilliseconds(900))
+            sb = new Storyboard { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = true };
+            var a = new DoubleAnimation(0.15, 0.85, TimeSpan.FromMilliseconds(900))
             {
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
             };
-            Storyboard.SetTarget(glow, GlowRing);
-            Storyboard.SetTargetProperty(glow, new PropertyPath(OpacityProperty));
-            _pulse.Children.Add(glow);
-            _pulse.Begin();
+            Storyboard.SetTarget(a, glow);
+            Storyboard.SetTargetProperty(a, new PropertyPath(OpacityProperty));
+            sb.Children.Add(a);
+            sb.Begin();
         }
         else
         {
-            _pulse?.Stop();
-            _pulse = null;
-            GlowRing.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)));
+            sb?.Stop();
+            sb = null;
+            glow.BeginAnimation(OpacityProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(300)));
         }
+        return on;
     }
 }

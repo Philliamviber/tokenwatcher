@@ -32,11 +32,10 @@ internal sealed class TrayController : IDisposable
         };
     }
 
-    /// <summary>Updates the hover tooltip with the latest estimate and read time (max 63 chars).</summary>
-    public void UpdateTooltip(double usagePercent, DateTime lastRead)
+    /// <summary>Updates the hover tooltip with both estimates and read time (max 63 chars).</summary>
+    public void UpdateTooltip(double sessionPercent, double weeklyPercent, DateTime lastRead)
     {
-        // Health is the inverse of usage; show both so the orb's meaning is unambiguous.
-        string text = $"TokenWatcher — {usagePercent:0}% used (est.)\nUpdated {lastRead:HH:mm:ss}";
+        string text = $"Session {sessionPercent:0}% · Week {weeklyPercent:0}% used (est.)\n{lastRead:HH:mm:ss}";
         if (text.Length > 63)
             text = text.Substring(0, 63);
         _icon.Text = text;

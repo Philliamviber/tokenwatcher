@@ -19,7 +19,8 @@ public partial class App : System.Windows.Application
     private DispatcherTimer? _timer;
     private Config _config = new();
     private readonly DataReader _reader = new();
-    private UsageBreakdown? _lastBreakdown;
+    private UsageBreakdown? _lastSession;
+    private UsageBreakdown? _lastWeekly;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -59,16 +60,19 @@ public partial class App : System.Windows.Application
         Task.Run(() =>
         {
             var records = reader.ReadRecords();
-            return UsageCalculator.ComputeBreakdown(records, config.GaugeMax, config.WindowHours, DateTimeOffset.Now);
+            var now = DateTimeOffset.Now;
+            var session = UsageCalculator.ComputeBreakdown(records, config.SessionGaugeMax, config.SessionWindowHours, now);
+            var weekly = UsageCalculator.ComputeBreakdown(records, config.WeeklyGaugeMax, config.WeeklyWindowHours, now);
+            return (session, weekly);
         }).ContinueWith(t =>
         {
             if (t.IsFaulted || _overlay is null)
                 return;
-            _lastBreakdown = t.Result;
-            _overlay.UpdateState(_lastBreakdown.State);
-            _tray?.UpdateTooltip(_lastBreakdown.State.UsagePercent, DateTime.Now);
+            (_lastSession, _lastWeekly) = t.Result;
+            _overlay.UpdateState(_lastWeekly.State, _lastSession.State);
+            _tray?.UpdateTooltip(_lastSession.State.UsagePercent, _lastWeekly.State.UsagePercent, DateTime.Now);
             if (_stats is { IsVisible: true })
-                _stats.Render(_lastBreakdown);
+                _stats.Render(_lastSession, _lastWeekly);
         }, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
@@ -82,7 +86,9 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        _stats.Render(_lastBreakdown ?? EmptyBreakdown());
+        _stats.Render(
+            _lastSession ?? Empty(_config.SessionGaugeMax, _config.SessionWindowHours),
+            _lastWeekly ?? Empty(_config.WeeklyGaugeMax, _config.WeeklyWindowHours));
         _stats.Show();
 
         var panel = new WindowInteropHelper(_stats).Handle;
@@ -91,8 +97,8 @@ public partial class App : System.Windows.Application
         _stats.Activate();
     }
 
-    private UsageBreakdown EmptyBreakdown() =>
-        UsageCalculator.ComputeBreakdown(Array.Empty<UsageRecord>(), _config.GaugeMax, _config.WindowHours, DateTimeOffset.Now);
+    private static UsageBreakdown Empty(long gaugeMax, double windowHours) =>
+        UsageCalculator.ComputeBreakdown(Array.Empty<UsageRecord>(), gaugeMax, windowHours, DateTimeOffset.Now);
 
     private void OnOrbMoved(int x, int y)
     {
