@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TokenWatcher.Tests/TokenWatcher.Tests.csproj" />
+  <Project Path="TokenWatcher/TokenWatcher.csproj" />
+</Solution>
